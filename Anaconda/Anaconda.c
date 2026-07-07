@@ -3,6 +3,10 @@
 #include <string.h>
 #include <ctype.h>
 #define BUFFSIZE 1024
+#define MAX_TOKENS 1000
+
+char buffer[BUFFSIZE];
+
 
 typedef enum {
     TOKEN_ADD,      // +
@@ -53,7 +57,19 @@ typedef struct Node {
     char* name;
 } Node;
 
-char buffer[BUFFSIZE];
+Node tokens[MAX_TOKENS];
+int token_count = 0;
+
+int pos; // Current position of tokens
+
+Node peek() {
+    return tokens[pos];
+}
+Node advance() {
+    Node temp = tokens[pos];
+    pos++;
+    return temp;
+}
 
 void scan_line(char* line) {
     int i = 0;
@@ -63,84 +79,96 @@ void scan_line(char* line) {
             Node n;
             n.token = TOKEN_ADD;
             n.name = "$"; 
-            printf("Created Node: token=%d name=%s\n", n.token, n.name);
+            tokens[token_count] = n;
+            token_count++;
         }
         // ~
         else if(line[i] == '~'){
             Node n;
             n.token = TOKEN_SUB;
             n.name = "~"; 
-            printf("Created Node: token=%d name=%s\n", n.token, n.name);
+            tokens[token_count] = n;
+            token_count++;
         }
         // #
         else if(line[i] == '#'){
             Node n;
             n.token = TOKEN_MUL;
             n.name = "#"; 
-            printf("Created Node: token=%d name=%s\n", n.token, n.name);
+            tokens[token_count] = n;
+            token_count++;
         }
         // @
         else if(line[i] == '@'){
             Node n;
             n.token = TOKEN_DIV;
             n.name = "@"; 
-            printf("Created Node: token=%d name=%s\n", n.token, n.name);
+            tokens[token_count] = n;
+            token_count++;
         }
         // =
         else if(line[i] == '='){
             Node n;
             n.token = TOKEN_ASSIGN;
             n.name = "="; 
-            printf("Created Node: token=%d name=%s\n", n.token, n.name);
+            tokens[token_count] = n;
+            token_count++;
         }
         // ;
         else if(line[i] == ';'){
             Node n;
             n.token = TOKEN_SEMI;
             n.name = ";"; 
-            printf("Created Node: token=%d name=%s\n", n.token, n.name);
+            tokens[token_count] = n;
+            token_count++;
         }
         // (
         else if(line[i] == '('){
             Node n;
             n.token = TOKEN_LPAREN;
             n.name = "("; 
-            printf("Created Node: token=%d name=%s\n", n.token, n.name);
+            tokens[token_count] = n;
+            token_count++;
         }
         // )
         else if(line[i] == ')'){
             Node n;
             n.token = TOKEN_RPAREN;
             n.name = ")"; 
-            printf("Created Node: token=%d name=%s\n", n.token, n.name);
+            tokens[token_count] = n;
+            token_count++;
         }
         // {
         else if(line[i] == '{'){
             Node n;
             n.token = TOKEN_LBRACE;
             n.name = "{"; 
-            printf("Created Node: token=%d name=%s\n", n.token, n.name);
+            tokens[token_count] = n;
+            token_count++;
         }
         // }
         else if(line[i] == '}'){
             Node n;
             n.token = TOKEN_RBRACE;
             n.name = "}"; 
-            printf("Created Node: token=%d name=%s\n", n.token, n.name);
+            tokens[token_count] = n;
+            token_count++;
         }
         // >
         else if(line[i] == '>'){
             Node n;
             n.token = TOKEN_GTHEN;
             n.name = ">";
-            printf("Created Node: token=%d name=%s\n", n.token, n.name);
+            tokens[token_count] = n;
+            token_count++;
         }
         // < 
         else if(line[i] == '<'){
             Node n;
             n.token = TOKEN_LTHEN;
             n.name = "<";
-            printf("Created Node: token=%d name=%s\n", n.token, n.name);
+            tokens[token_count] = n;
+            token_count++;
         }
         // ""
         else if(line[i] == '"'){
@@ -157,7 +185,8 @@ void scan_line(char* line) {
             n.token = TOKEN_LSTRING;
             n.name = malloc(strlen(string) + 1);
             strcpy(n.name, string);
-            printf("Created Node: token=%d name=%s\n", n.token, n.name);
+            tokens[token_count] = n;
+            token_count++;
             
             j++;
             i = j;
@@ -199,7 +228,9 @@ void scan_line(char* line) {
             }
             n.name = malloc(strlen(word) + 1);
             strcpy(n.name, word);
-            printf("Created Node: token=%d name=%s\n", n.token, n.name);
+
+            tokens[token_count] = n;
+            token_count++;
 
             i = j;
             continue;
@@ -223,6 +254,8 @@ void scan_line(char* line) {
             n.name = malloc(strlen(num) + 1);
             strcpy(n.name, num);
 
+            tokens[token_count] = n;
+            token_count++;
 
             i = j;
             continue; 
